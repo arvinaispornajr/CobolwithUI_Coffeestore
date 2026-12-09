@@ -104,34 +104,62 @@ function resetInventory() {
 }
 
 async function performCheckout(body) {
-  if (!body || !Array.isArray(body.items)) {
+  if (!body || !Array.isArray(body.items) || body.items.length === 0) {
     return { status: 400, body: { error: 'Send an items array to place an order.' } };
   }
 
-  const quantities = new Map();
+  const sizeNames = { small: 'Small', medium: 'Medium', large: 'Large' };
+  const sizePriceFactors = {
+    small: { numerator: 1, denominator: 1 },
+    medium: { numerator: 3, denominator: 2 },
+    large: { numerator: 2, denominator: 1 },
+  };
+  const quantities = new Map(products.map((product) => [product.id, {
+    small: 0,
+    medium: 0,
+    large: 0,
+  }]));
+  const selectedItems = [];
+  const seenSelections = new Set();
   for (const item of body.items) {
-    if (!item || typeof item.id !== 'string' || !Number.isSafeInteger(item.quantity)) {
-      return { status: 400, body: { error: 'Each item needs a product id and an integer quantity.' } };
+    if (!item || typeof item.productId !== 'string' || !Number.isSafeInteger(item.quantity)
+        || !Object.hasOwn(sizeNames, item.sizeId)) {
+      return { status: 400, body: { error: 'Each item needs a productId, sizeId, and integer quantity.' } };
     }
-    if (!products.some((product) => product.id === item.id)) {
-      return { status: 400, body: { error: `Unknown product: ${item.id}.` } };
+    const product = products.find((candidate) => candidate.id === item.productId);
+    if (!product) {
+      return { status: 400, body: { error: `Unknown product: ${item.productId}.` } };
     }
-    if (quantities.has(item.id)) {
-      return { status: 400, body: { error: 'Each product may appear only once in an order.' } };
+    if (item.quantity <= 0 || item.quantity > 999_999) {
+      return { status: 400, body: { error: 'Quantity must be between 1 and 999999.' } };
     }
-    if (Math.abs(item.quantity) > 999_999) {
-      return { status: 400, body: { error: 'Quantity exceeds the COBOL order limit of 999999.' } };
+    const selectionKey = `${item.productId}|${item.sizeId}`;
+    if (seenSelections.has(selectionKey)) {
+      return { status: 400, body: { error: 'Each poster and size may appear only once in an order.' } };
     }
-    quantities.set(item.id, item.quantity);
+    seenSelections.add(selectionKey);
+    quantities.get(item.productId)[item.sizeId] = item.quantity;
+    selectedItems.push({ product, sizeId: item.sizeId, quantity: item.quantity });
   }
 
-  const orderItems = products.map((product) => ({
-    ...product,
-    quantity: quantities.get(product.id) || 0,
-  }));
-  const input = orderItems.map(({ quantity, priceCents, stock }) => {
-    const sign = quantity < 0 ? '-' : '+';
-    return `${sign}${String(Math.abs(quantity)).padStart(6, '0')}${String(priceCents).padStart(8, '0')}${String(stock).padStart(6, '0')}`;
+  if (products.length !== 30 || products.some((product, index) =>
+    product.id !== startingProducts[index]?.id
+    || !Number.isSafeInteger(product.basePriceCents)
+    || product.basePriceCents < 0 || product.basePriceCents > 99_999_999
+    || !Number.isSafeInteger(product.stock) || product.stock < 0 || product.stock > 999_999)) {
+    return { status: 500, body: { error: 'The server poster catalog is invalid or out of order.' } };
+  }
+
+  const input = products.map((product) => {
+    const selected = quantities.get(product.id);
+    return [
+      product.id,
+      String(selected.small).padStart(6, '0'),
+      String(selected.medium).padStart(6, '0'),
+      String(selected.large).padStart(6, '0'),
+      String(product.basePriceCents).padStart(8, '0'),
+      String(product.stock).padStart(6, '0'),
+    ].join('|');
   }).join('\n') + '\n';
 
   let output;
@@ -144,34 +172,56 @@ async function performCheckout(body) {
     };
   }
 
-  if (output.startsWith('ERROR|')) {
-    return { status: 409, body: { error: output.slice('ERROR|'.length) } };
+  const errorResult = /^ERROR\|(INVALID_INPUT|INSUFFICIENT_STOCK)\|([A-Z0-9-]+)$/.exec(output);
+  if (errorResult) {
+    const [, code, productId] = errorResult;
+    return {
+      status: code === 'INSUFFICIENT_STOCK' ? 409 : 400,
+      body: {
+        error: code === 'INSUFFICIENT_STOCK'
+          ? 'One or more poster quantities exceed available stock.'
+          : 'COBOL rejected the checkout input.',
+        code,
+        productId,
+      },
+    };
   }
 
-  const result = /^OK\|(\d{6})\|(\d{6})\|(\d{6})\|(\d{15})$/.exec(output);
-  if (!result) {
+  const result = output.split('|');
+  if (result.length !== 32 || result[0] !== 'OK'
+      || !/^\d{15}$/.test(result[1])
+      || result.slice(2).some((stock) => !/^\d{6}$/.test(stock))) {
     return {
       status: 502,
       body: { error: 'COBOL returned an unexpected checkout result.', detail: output, fix: COBOL_FIX },
     };
   }
 
-  const newStocks = result.slice(1, 4).map(Number);
-  const totalCents = Number(result[4]);
-  if (orderItems.some((item, index) => newStocks[index] !== item.stock - item.quantity)) {
-    return { status: 502, body: { error: 'COBOL returned inconsistent stock values.' } };
+  const totalCents = Number(result[1]);
+  const newStocks = result.slice(2).map(Number);
+  if (!Number.isSafeInteger(totalCents)
+      || products.some((product, index) => {
+        const selected = quantities.get(product.id);
+        const totalQuantity = selected.small + selected.medium + selected.large;
+        return newStocks[index] !== product.stock - totalQuantity;
+      })) {
+    return { status: 502, body: { error: 'COBOL returned inconsistent checkout values.' } };
   }
 
   products = products.map((product, index) => ({ ...product, stock: newStocks[index] }));
-  const receiptItems = orderItems
-    .filter((item) => item.quantity > 0)
-    .map((item) => ({
-      id: item.id,
-      name: item.name,
-      quantity: item.quantity,
-      priceCents: item.priceCents,
-      lineTotalCents: item.quantity * item.priceCents,
-    }));
+  const receiptItems = selectedItems.map(({ product, sizeId, quantity }) => {
+    const factor = sizePriceFactors[sizeId];
+    const unitPriceCents = product.basePriceCents * factor.numerator / factor.denominator;
+    return {
+      id: product.id,
+      name: product.name,
+      variant: product.variant,
+      size: sizeNames[sizeId],
+      quantity,
+      unitPriceCents,
+      subtotalCents: unitPriceCents * quantity,
+    };
+  });
 
   return {
     status: 200,

@@ -10,13 +10,37 @@ const contentTypes = {
   '.css': 'text/css; charset=utf-8',
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
+  '.webp': 'image/webp',
 };
 
-const startingProducts = [
-  { id: 'espresso-machine', name: 'Espresso machine', priceCents: 18500, stock: 8 },
-  { id: 'ceramic-mug', name: 'Ceramic mug', priceCents: 1250, stock: 12 },
-  { id: 'coffee-beans', name: 'Coffee beans', priceCents: 1600, stock: 20 },
+const movies = [
+  { code: 'WER', name: 'Werwulf', tier: 'I', basePriceCents: 15000 },
+  { code: 'RSD', name: 'Resident Evil', tier: 'I', basePriceCents: 15000 },
+  { code: 'BCK', name: 'Backrooms', tier: 'I', basePriceCents: 15000 },
+  { code: 'PHM', name: 'Project Hail Mary', tier: 'II', basePriceCents: 20000 },
+  { code: 'OBS', name: 'Obsession', tier: 'II', basePriceCents: 20000 },
+  { code: 'ODY', name: 'The Odyssey', tier: 'III', basePriceCents: 25000 },
+  { code: 'BND', name: 'Spider-Man: Brand New Day', tier: 'III', basePriceCents: 25000 },
+  { code: 'DMS', name: 'Avengers: Doomsday', tier: 'III', basePriceCents: 25000 },
+  { code: 'DTH', name: 'Dune: Part Three', tier: 'III', basePriceCents: 25000 },
+  { code: 'TFV', name: 'Toy Story 5', tier: 'III', basePriceCents: 25000 },
 ];
+const variantNames = ['Variant A', 'Variant B', 'Variant C'];
+const startingProducts = movies.flatMap((movie) =>
+  variantNames.map((variant, index) => {
+    const variantNumber = index + 1;
+    return {
+      id: `${movie.code}-${variantNumber}`,
+      name: movie.name,
+      variant,
+      tier: movie.tier,
+      basePriceCents: movie.basePriceCents,
+      priceCents: movie.basePriceCents,
+      stock: 20,
+      image: `/assets/posters/${movie.code}-${variantNumber}.webp`,
+    };
+  }),
+);
 let products = startingProducts.map((product) => ({ ...product }));
 let checkoutQueue = Promise.resolve();
 

@@ -1,37 +1,20 @@
-<!-- A. DOCUMENT DECLARATION AND LANGUAGE -->
-
-<!-- [Tells the browser that this is an HTML5 document.] -->
 <!doctype html>
-<!-- [Sets English as the page language for browsers and assistive technology.] -->
 <html lang="en">
-  <!-- B. HEAD SETTINGS -->
-
+  <!-- A. PAGE METADATA AND ASSETS -->
   <head>
-    <!-- [Uses UTF-8 character encoding so symbols and text display correctly.] -->
     <meta charset="utf-8">
-    <!-- [Makes the layout adapt to the device width and sets the initial zoom level.] -->
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <!-- [Sets the browser theme color used around the page on supported devices.] -->
     <meta name="theme-color" content="#111110">
-    <!-- [Provides a short search-engine description of the poster store.] -->
     <meta name="description" content="Collectible, high quality movie poster prints from IVY Posters.">
-    <!-- C. PAGE TITLE AND ASSET LINKS -->
-
-    <!-- [Defines the name shown in the browser tab.] -->
     <title>IVY Posters — High Quality Prints</title>
-    <!-- [Links the page to the shared CSS stylesheet.] -->
     <link rel="stylesheet" href="/styles.css">
-    <!-- [Loads app.js after the HTML has been parsed because defer waits until page parsing finishes.] -->
     <script src="/app.js" defer></script>
   </head>
-  <!-- D. HEADER AND IVY POSTERS BRANDING -->
-
   <body>
-    <!-- [Contains the store wordmark, tagline, and order-history control.] -->
+    <!-- B. BRANDING AND MY ORDERS -->
+    <!-- My Orders uses page-memory history; reloading starts a fresh list. -->
     <header class="topbar">
-      <!-- [Links the IVY Posters brand back to the store home page.] -->
       <a class="wordmark" href="/" aria-label="IVY Posters home">
-        <!-- [Displays the ivy logo while hiding the decorative image from screen readers.] -->
         <img class="brand-mark" src="/assets/brand/ivy-logo.png" alt="" aria-hidden="true">
         <span>IVY <span class="wordmark-light">POSTERS</span></span>
       </a>
@@ -46,10 +29,8 @@
       </div>
     </header>
 
-    <!-- E. FULL-BLEED HERO SECTION -->
-
     <main>
-      <!-- [Introduces the store and connects the section heading to its accessible label.] -->
+      <!-- C. HERO AND COLLECTION INTRO -->
       <section class="hero" aria-labelledby="page-title">
         <div class="hero-copy">
           <p class="eyebrow">THE IVY POSTER EDITION</p>
@@ -80,76 +61,56 @@
         </div>
       </section>
 
-      <!-- F. CATALOG LOADING STATUS -->
-
-      <!-- [Shows catalog and server status while app.js loads or updates poster data.] -->
+      <!-- D. CATALOG STATUS -->
+      <!-- app.js reports catalog loading and API errors here. -->
       <div id="catalog-status" class="catalog-status" role="status" aria-live="polite">Loading the poster collection…</div>
 
-      <!-- G. MAIN STORE LAYOUT AND MOVIE COLLECTION -->
-
-      <!-- [Groups the browsing area and shopping basket into the main store layout.] -->
       <div class="store-layout">
         <div class="browse-panel">
-          <!-- [Contains the collection view and gives it a heading for accessibility.] -->
+          <!-- E. COLLECTION AND PRODUCT DETAIL -->
           <section id="collection-view" class="collection-view" aria-labelledby="collection-intro-title">
-            <!-- [app.js creates the individual movie poster cards inside this grid.] -->
+            <!-- Cards use one main poster and show the other variants as hover previews. -->
             <div id="movie-grid" class="movie-grid"></div>
           </section>
 
-          <!-- H. PRODUCT DETAIL VIEW AND NAVIGATION -->
-
-          <!-- [Starts hidden and app.js reveals this section after a movie is selected.] -->
           <section id="product-view" class="product-view" aria-labelledby="product-title" hidden>
-            <!-- [Lets the shopper leave the detail view and return to the movie collection.] -->
             <button id="back-to-collection" class="back-button" type="button">
               <span aria-hidden="true">←</span> Back to the collection
             </button>
-            <!-- [app.js inserts the selected poster, variants, sizes, and quantity controls here.] -->
+            <!-- app.js builds the selected artwork, clickable variant thumbnails, and purchase controls. -->
             <div id="product-detail" class="product-detail"></div>
           </section>
         </div>
 
-        <!-- I. SHOPPING BASKET AND ITS CONTENTS -->
-
-        <!-- [Displays the shortlist in a labeled side panel on the store page.] -->
+        <!-- F. BASKET AND CHECKOUT -->
+        <!-- Basket lines are grouped by poster and size; app.js updates them as selections change. -->
         <aside class="basket" id="basket" aria-labelledby="basket-title">
           <div class="basket-heading">
             <div>
               <p class="eyebrow">YOUR PICKS</p>
               <h2 id="basket-title">The shortlist</h2>
             </div>
-            <!-- [Shows a second basket quantity for quick reference beside the basket heading.] -->
             <span id="basket-count-side" class="basket-count">0</span>
           </div>
-          <!-- [app.js replaces this area with basket lines or an empty-state message.] -->
           <div id="basket-items" class="basket-items">
             <p class="empty-state">Your shortlist is waiting for its first poster.</p>
           </div>
-          <!-- J. ESTIMATED TOTAL AND CHECKOUT CONTROLS -->
-
-          <!-- [Separately labels and displays the frontend or confirmed basket total.] -->
           <div class="basket-total">
             <span>Estimated total</span>
             <strong id="basket-total">₱0.00</strong>
           </div>
-          <!-- [Explains whether the shown total is only an estimate or a COBOL-confirmed result.] -->
+          <!-- The browser estimate becomes confirmed only after the API and COBOL approve checkout. -->
           <p class="estimate-note">Your total is an estimate. Final pricing and availability are confirmed at checkout.</p>
-          <!-- [Starts disabled; app.js enables it when a valid basket and server catalog are ready.] -->
           <button id="checkout-button" class="checkout-button" type="button" disabled>Checkout coming soon</button>
 
-          <!-- K. INVENTORY RESET AND STATUS MESSAGE -->
-
-          <!-- [Starts disabled and app.js enables it after the server catalog is available.] -->
           <button id="reset-stock" class="reset-button" type="button" disabled>Reset inventory</button>
-          <!-- [Displays checkout or inventory-reset status updates to the user and assistive technology.] -->
+          <!-- Checkout and reset results are announced here. -->
           <p id="reset-status" class="reset-status" role="status" aria-live="polite"></p>
         </aside>
       </div>
     </main>
 
-    <!-- L. FOOTER AND STORE BRANDING -->
-
-    <!-- [Displays the store identity and a short cinema-themed brand statement.] -->
+    <!-- G. FOOTER -->
     <footer class="site-footer">
       <a class="footer-brand" href="/" aria-label="IVY Posters home">IVY POSTERS</a>
       <span>PREMIUM PRINTS FOR PREMIUM TASTE</span>

@@ -1,11 +1,10 @@
-/* A. GOOGLE FONTS AND TYPOGRAPHY CHOICES */
+/* A. FONT AND TYPOGRAPHY */
 
-/* [Imports Archivo for major headings and IBM Plex Sans for all other text.] */
+/* Use Archivo for headings and IBM Plex Sans for the rest of the interface. */
 @import url('https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap');
 
 /* B. ROOT SETTINGS AND WEBSITE COLOR PALETTE */
 
-/* [Defines the dark color scheme, reusable palette variables, and default typography.] */
 :root {
   color-scheme: dark;
   --background: #111719;
@@ -27,13 +26,10 @@
 
 /* C. GLOBAL BOX SIZING AND BASIC PAGE STYLING */
 
-/* [Includes padding and borders inside each element's declared width and height.] */
 * { box-sizing: border-box; }
 
-/* [Makes navigation and JavaScript scrolling move smoothly to page sections.] */
 html { scroll-behavior: smooth; overflow-x: clip; }
 
-/* [Sets the minimum mobile width, removes default margin, and adds the page background.] */
 body {
   min-width: 320px;
   margin: 0;
@@ -44,17 +40,15 @@ body {
 
 /* D. BUTTON, INPUT, FOCUS, AND HIDDEN-ELEMENT RULES */
 
-/* [Makes controls inherit text styles and keeps their text color consistent.] */
 button, input { font: inherit; }
 button { color: inherit; }
-/* [Adds a visible gold keyboard-focus outline to interactive elements.] */
+/* Keep keyboard focus visible with the interface's light accent color. */
 button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid var(--gold-light); outline-offset: 3px; }
-/* [Ensures elements marked hidden cannot remain visible because of another display rule.] */
+/* Component display rules must not reveal panels marked hidden by JavaScript. */
 [hidden] { display: none !important; }
 
-/* E. HEADER, BRANDING, CART, AND ORDER CONTROLS */
+/* E. HEADER, BRANDING, AND ORDER CONTROLS */
 
-/* [Creates a three-column header bar with spaced brand, tagline, and order control.] */
 .topbar {
   min-height: 78px;
   display: grid;
@@ -65,7 +59,6 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
   border-bottom: 1px solid var(--line);
 }
 
-/* [Styles the shared brand links as compact inline elements.] */
 .wordmark, .footer-brand {
   display: inline-flex;
   align-items: center;
@@ -78,7 +71,6 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
   letter-spacing: 0.13em;
 }
 
-/* [Sizes the transparent ivy logo alongside the brand name.] */
 .brand-mark {
   width: 31px;
   height: 31px;
@@ -87,7 +79,6 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
   object-fit: contain;
 }
 
-/* [Changes the wordmark suffix and shared small-label typography.] */
 .wordmark-light { color: var(--muted); font-weight: 400; }
 .topbar-tagline, .eyebrow, .variant-number, .site-footer {
   font-size: 9px;
@@ -95,7 +86,6 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
 }
 .topbar-tagline { margin: 0; color: var(--gold); text-align: center; }
 
-/* [Styles the text-based header controls.] */
 .orders-toggle {
   justify-self: end;
   display: inline-flex;
@@ -141,10 +131,8 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
 
 /* F. MAIN CONTENT CONTAINER AND HERO SECTION */
 
-/* [Centers the main content, limits its width, and creates fluid side spacing.] */
 main { max-width: 1540px; margin: 0 auto; padding: 0 clamp(22px, 5.2vw, 82px); }
 
-/* [Creates the full-bleed hero background with a left-to-right text contrast overlay.] */
 .hero {
   width: 100vw;
   margin-left: calc(50% - 50vw);
@@ -168,12 +156,9 @@ main { max-width: 1540px; margin: 0 auto; padding: 0 clamp(22px, 5.2vw, 82px); }
 
 /* G. HERO TYPOGRAPHY, POSTER ARTWORK, AND DECORATION */
 
-/* [Keeps hero text legible over the image and aligns it to the left.] */
 .hero-copy { position: relative; z-index: 1; width: min(100%, 820px); padding: 86px 0 100px; }
-/* [Styles small section labels with gold uppercase text.] */
 .eyebrow { margin: 0 0 16px; color: var(--gold); text-transform: uppercase; }
 h1, h2, h3, p { margin-top: 0; }
-/* [Sets the large responsive hero heading in the editorial display font.] */
 h1 {
   margin-bottom: 19px;
   font-family: 'Archivo', 'IBM Plex Sans', sans-serif;
@@ -204,7 +189,6 @@ h1 em { color: var(--gold-light); font-weight: 500; }
 .hero-tagline { margin: 12px 0 0; color: var(--muted); font-size: 9px; letter-spacing: 0.17em; line-height: 1.5; }
 /* H. CATALOG STATUS AND MAIN STORE LAYOUT */
 
-/* [Displays server and catalog feedback below the hero.] */
 .catalog-status {
   min-height: 24px;
   margin: 18px 0 0;
@@ -212,7 +196,6 @@ h1 em { color: var(--gold-light); font-weight: 500; }
   font-size: 12px;
   line-height: 1.6;
 }
-/* [Uses the danger color when catalog feedback represents an error.] */
 .catalog-status.is-error { color: var(--danger); }
 .collection-intro {
   padding: clamp(28px, 3.5vw, 46px) 0 12px;
@@ -236,29 +219,25 @@ h1 em { color: var(--gold-light); font-weight: 500; }
 .collection-intro-description { max-width: 760px; margin: 0; color: var(--muted); font-size: clamp(12px, 1.05vw, 14px); line-height: 1.7; }
 .collection-intro-details { display: grid; gap: 9px; margin: 0; padding: 0; list-style: none; }
 .collection-intro-details li { padding-top: 9px; border-top: 1px solid var(--line); color: var(--gold-light); font-size: 9px; letter-spacing: 0.12em; line-height: 1.4; }
-/* [Creates the desktop split between the browsing panel and sticky basket.] */
 .store-layout { display: grid; grid-template-columns: minmax(0, 1fr) 310px; gap: clamp(34px, 5vw, 76px); align-items: start; padding: 21px 0 90px; }
 .browse-panel { min-width: 0; }
 h2 { margin-bottom: 0; font-family: 'Archivo', 'IBM Plex Sans', sans-serif; font-size: clamp(27px, 3vw, 37px); font-weight: 500; letter-spacing: -0.025em; }
 
 /* I. MOVIE COLLECTION GRID AND POSTER CARDS */
 
-/* [1. Creates a four-column poster grid with consistent gaps.] */
 .movie-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: start; gap: 36px 48px; }
-/* [2. Removes button styling and makes each card fill its grid column.] */
 .movie-card { position: relative; z-index: 0; display: flex; flex-direction: column; align-items: stretch; min-width: 0; padding: 0; border: 0; color: inherit; background: none; text-align: left; cursor: pointer; }
 .movie-card:has(> .poster-wrap > .movie-poster:hover), .movie-card:focus-visible { z-index: 2; }
-/* [3. Keeps poster proportions stable and prepares the image area for overlays.] */
 .poster-wrap { position: relative; display: block; width: 100%; overflow: visible; aspect-ratio: 2 / 3; background: var(--surface-raised); container-type: inline-size; isolation: isolate; }
 .movie-poster, .movie-poster-variant { width: 100%; height: 100%; display: block; padding: clamp(2px, 1.8cqw, 5px); border: clamp(0.5px, 0.35cqw, 1px) solid var(--ink); background: var(--ink); object-fit: cover; object-position: center; box-shadow: 0 12px 24px rgb(0 0 0 / 28%); }
 .movie-poster { position: relative; z-index: 3; transition: filter 300ms; }
 .movie-poster-variant { position: absolute; inset: 0; opacity: 0; pointer-events: none; transition: transform 450ms cubic-bezier(.2,.7,.2,1), opacity 250ms; }
 .movie-poster-variant-first { z-index: 2; transform: translateX(0) rotate(0); }
 .movie-poster-variant-second { z-index: 1; transform: translateX(0) rotate(0); }
+/* The other two catalog variants fan out on hover or focus; they are previews, not controls. */
 .movie-card:has(> .poster-wrap > .movie-poster:hover) .movie-poster-variant-first, .movie-card:focus-visible .movie-poster-variant-first { opacity: 1; transform: translateX(30%) rotate(3deg); }
 .movie-card:has(> .poster-wrap > .movie-poster:hover) .movie-poster-variant-second, .movie-card:focus-visible .movie-poster-variant-second { opacity: 1; transform: translateX(60%) rotate(6deg); }
 .movie-poster:hover, .movie-card:focus-visible .movie-poster { filter: brightness(1.08); }
-/* [5. Adds a bottom overlay that fades into the poster image.] */
 .poster-overlay { position: absolute; z-index: 4; inset: auto 0 0; display: flex; justify-content: space-between; align-items: center; padding: 30px 12px 12px; color: white; background: linear-gradient(transparent, rgb(0 0 0 / 76%)); pointer-events: none; }
 .poster-overlay span { font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase; }
 .poster-arrow { color: var(--gold-light); font-size: 18px !important; }
@@ -269,7 +248,7 @@ h2 { margin-bottom: 0; font-family: 'Archivo', 'IBM Plex Sans', sans-serif; font
 
 /* J. SHOPPING BASKET, QUANTITY CONTROLS, AND ESTIMATED TOTAL */
 
-/* [Keeps the basket visible while scrolling on desktop screens.] */
+/* Sticky on wide screens; the mobile breakpoint below returns the basket to normal flow. */
 .basket {
   position: sticky;
   top: 24px;
@@ -305,7 +284,6 @@ h2 { margin-bottom: 0; font-family: 'Archivo', 'IBM Plex Sans', sans-serif; font
 
 /* K. PRODUCT DETAIL VIEW, POSTER IMAGE, AND SELECTION CONTROLS */
 
-/* [Styles the navigation button that returns to the movie collection.] */
 .back-button { display: inline-flex; gap: 10px; align-items: center; margin: 0 0 24px; padding: 8px 0; border: 0; color: var(--muted); background: transparent; cursor: pointer; font-size: 11px; }
 .back-button:hover { color: var(--gold-light); }
 .product-detail { display: grid; grid-template-columns: minmax(220px, 0.85fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 56px); align-items: start; }
@@ -317,13 +295,11 @@ h2 { margin-bottom: 0; font-family: 'Archivo', 'IBM Plex Sans', sans-serif; font
 .detail-subtitle { margin: 0 0 27px; color: var(--muted); font-size: 12px; }
 .option-label { display: flex; justify-content: space-between; gap: 15px; margin: 24px 0 11px; color: var(--muted); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; }
 .option-label strong { color: var(--ink); font-weight: 500; text-transform: none; letter-spacing: 0; }
-/* [3. Displays three equal-width poster variant choices.] */
 .variant-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
 .variant-option { padding: 6px; border: 1px solid var(--line); color: var(--muted); background: var(--surface); cursor: pointer; text-align: left; container-type: inline-size; }
 .variant-option[aria-pressed="true"] { border-color: var(--gold); color: var(--gold-light); }
 .variant-option img { width: 100%; display: block; aspect-ratio: 2 / 3; padding: clamp(2px, 1.8cqw, 5px); border: clamp(0.5px, 0.35cqw, 1px) solid var(--ink); background: var(--ink); object-fit: cover; object-position: center; }
 .variant-option span { display: block; padding: 8px 2px 4px; font-size: 9px; }
-/* [4. Displays three equal-width print-size choices.] */
 .size-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .size-option { min-height: 64px; display: flex; flex-direction: column; justify-content: center; gap: 5px; padding: 8px; border: 1px solid var(--line); color: var(--muted); background: var(--surface); cursor: pointer; text-align: center; }
 .size-option[aria-pressed="true"] { border-color: var(--gold); color: var(--ink); background: var(--surface-raised); }
@@ -332,17 +308,14 @@ h2 { margin-bottom: 0; font-family: 'Archivo', 'IBM Plex Sans', sans-serif; font
 .size-option .size-dimensions { color: var(--muted); font-size: 8px; line-height: 1.2; }
 /* L. AVAILABILITY, QUANTITY SELECTOR, AND ADD-TO-CART BUTTON */
 
-/* [1. Shows stock availability in a subdued style or highlights low stock.] */
 .detail-availability { margin: 12px 0 0; color: var(--muted); font-size: 10px; }
 .detail-availability.is-low { color: var(--gold-light); }
-/* [2. Places the quantity selector and add-to-cart button side by side.] */
 .detail-purchase { display: grid; grid-template-columns: auto 1fr; gap: 11px; margin-top: 18px; }
 .detail-quantity { display: inline-flex; align-items: center; border: 1px solid var(--line); }
 .detail-quantity button { width: 36px; height: 45px; border: 0; color: var(--ink); background: transparent; cursor: pointer; }
 .detail-quantity button:hover:not(:disabled) { color: var(--gold-light); }
 .detail-quantity button:disabled { opacity: 0.35; cursor: not-allowed; }
 .detail-quantity output { min-width: 20px; color: var(--ink); font-size: 12px; text-align: center; }
-/* [3. Uses a gold primary style for the purchase action.] */
 .add-to-cart { min-height: 45px; padding: 0 14px; border: 1px solid var(--gold); color: var(--background); background: var(--gold); cursor: pointer; font-size: 10px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
 .add-to-cart:hover:not(:disabled) { border-color: var(--gold-light); background: var(--gold-light); }
 .add-to-cart:disabled { border-color: var(--line); color: var(--dim); background: var(--surface); cursor: not-allowed; }
@@ -350,13 +323,11 @@ h2 { margin-bottom: 0; font-family: 'Archivo', 'IBM Plex Sans', sans-serif; font
 
 /* M. FOOTER AND BRANDING */
 
-/* [Creates a full-width footer with brand and supporting text.] */
 .site-footer { min-height: 65px; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 0 clamp(22px, 5.2vw, 82px); border-top: 1px solid var(--line); color: var(--dim); }
 .footer-brand { color: var(--gold); font-size: 10px; }
 
 /* N. RESPONSIVE LAYOUT UP TO 1100PX */
 
-/* [Reduces the basket and poster columns for medium-width screens.] */
 @media (max-width: 1100px) {
   .store-layout { grid-template-columns: minmax(0, 1fr) 280px; gap: 30px; }
   .movie-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -364,7 +335,7 @@ h2 { margin-bottom: 0; font-family: 'Archivo', 'IBM Plex Sans', sans-serif; font
 
 /* O. RESPONSIVE LAYOUT UP TO 760PX */
 
-/* [Stacks the store layout, simplifies the header, and rearranges the hero.] */
+/* On small screens, stack the store panels and remove the desktop header tagline. */
 @media (max-width: 760px) {
   .topbar { min-height: 68px; grid-template-columns: 1fr auto; }
   .topbar-tagline { display: none; }
@@ -394,7 +365,6 @@ h2 { margin-bottom: 0; font-family: 'Archivo', 'IBM Plex Sans', sans-serif; font
 
 /* P. RESPONSIVE LAYOUT UP TO 520PX */
 
-/* [Tailors fonts, grids, artwork, and footer spacing for small mobile screens.] */
 @media (max-width: 520px) {
   .wordmark { gap: 8px; font-size: 12px; }
   .brand-mark { width: 28px; height: 28px; }

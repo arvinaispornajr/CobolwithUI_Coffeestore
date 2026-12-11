@@ -1,8 +1,6 @@
 // A. INITIAL DATA AND PROGRAM SETTINGS
 
-// [Defines the order in which the ten movie groups appear on the page.]
 const movieOrder = ['ODY', 'PHM', 'BND', 'WER', 'DMS', 'DTH', 'OBS', 'TFV', 'RSD', 'BCK'];
-// [Defines the print sizes and the fraction used to calculate each size price.]
 const sizes = [
   { id: 'small', label: 'Small', numerator: 1, denominator: 1 },
   { id: 'medium', label: 'Medium', numerator: 3, denominator: 2 },
@@ -14,32 +12,23 @@ const sizeDimensions = {
   large: '24 × 36 in',
 };
 
-// [Stores the complete poster catalog received from the server.]
 let products = [];
-// [Stores the same catalog grouped into ten movies with three variants each.]
 let movies = [];
-// [Stores selected poster and size combinations as entries in the shopper's basket.]
 const basket = new Map();
+// These orders exist only in this page's memory; reloading clears My Orders.
 const orderHistory = [];
 let nextOrderNumber = 1;
-// [Stores the movie currently shown in the product detail view.]
 let activeMovieCode = '';
-// [Stores the currently selected poster variant ID.]
 let selectedVariantId = '';
-// [Stores the currently selected print size.]
 let selectedSize = 'small';
-// [Stores the number of prints selected before adding them to the basket.]
 let selectedQuantity = 1;
-// [Prevents inventory reset actions from overlapping.]
 let resetBusy = false;
-// [Prevents checkout actions from overlapping.]
 let checkoutBusy = false;
-// [Stores the server-confirmed receipt after a successful checkout.]
+// Keeps the confirmed receipt visible after checkout empties the basket.
 let lastReceipt = null;
 
 // B. HTML ELEMENT REFERENCES
 
-// [Gets page elements once so JavaScript can update their content and behavior.]
 const catalogStatus = document.querySelector('#catalog-status');
 const movieGrid = document.querySelector('#movie-grid');
 const collectionView = document.querySelector('#collection-view');
@@ -59,7 +48,6 @@ const ordersPanel = document.querySelector('#orders-panel');
 
 // C. MONEY AND PRICE CALCULATIONS
 
-// [Formats a centavo value as Philippine pesos for display to the user.]
 function formatMoney(cents) {
   return new Intl.NumberFormat('en-PH', {
     style: 'currency',
@@ -68,9 +56,7 @@ function formatMoney(cents) {
   }).format(cents / 100);
 }
 
-// [Calculates the unit price for one product at the selected print size.]
 function unitPriceCents(product, sizeId) {
-  // [Finds the selected size information before applying its price fraction.]
   const size = sizes.find((option) => option.id === sizeId);
   if (!size) throw new Error(`Unknown print size: ${sizeId}.`);
   const price = (product.basePriceCents * size.numerator) / size.denominator;
@@ -80,30 +66,24 @@ function unitPriceCents(product, sizeId) {
 
 // D. CATALOG VALIDATION AND GROUPING
 
-// [Checks the server catalog and converts thirty poster records into ten movie groups.]
 function buildMovieGroups(catalogProducts) {
-  // [Rejects the catalog if it does not contain exactly thirty poster variants.]
+  // The page expects the complete catalog: 10 movies with 3 variants each.
   if (!Array.isArray(catalogProducts) || catalogProducts.length !== 30) {
     throw new Error('The poster catalog should contain 30 variants. Check the API catalog and try again.');
   }
 
-  // [Uses a Map to collect variants that belong to the same three-letter movie code.]
   const groups = new Map();
-  // [Uses a Set to detect duplicate product IDs in the catalog.]
   const seenIds = new Set();
   for (const product of catalogProducts) {
-    // [Validates the product ID format and required catalog fields.]
     const match = /^([A-Z]{3})-([1-3])$/.exec(product.id);
     if (!match || !product.name || !product.variant || !product.tier
         || !Number.isSafeInteger(product.basePriceCents) || !Number.isSafeInteger(product.stock)
         || typeof product.image !== 'string') {
       throw new Error(`The product catalog has an invalid poster item${product.id ? ` (${product.id})` : ''}.`);
     }
-    // [Stops grouping if the same poster ID appears more than once.]
     if (seenIds.has(product.id)) throw new Error(`The product catalog repeats ${product.id}.`);
     seenIds.add(product.id);
 
-    // [Separates the movie code and variant number from a valid product ID.]
     const [, code, number] = match;
     if (!groups.has(code)) groups.set(code, { code, name: product.name, tier: product.tier, variants: [] });
     const group = groups.get(code);
@@ -113,12 +93,10 @@ function buildMovieGroups(catalogProducts) {
     group.variants.push({ ...product, variantNumber: Number(number) });
   }
 
-  // [Checks that the catalog has ten movies and exactly three variants for each movie.]
   if (groups.size !== 10 || [...groups.values()].some((movie) => movie.variants.length !== 3)) {
     throw new Error('Each of the 10 movies must have exactly three poster variants.');
   }
 
-  // [Sorts the variants and movies before returning a display-ready catalog.]
   return [...groups.values()]
     .map((movie) => ({ ...movie, variants: movie.variants.sort((a, b) => a.variantNumber - b.variantNumber) }))
     .sort((a, b) => movieOrder.indexOf(a.code) - movieOrder.indexOf(b.code));
@@ -126,23 +104,19 @@ function buildMovieGroups(catalogProducts) {
 
 // E. SHARED STATUS AND LOOKUP FUNCTIONS
 
-// [Updates the catalog status message and applies an error style when needed.]
 function setCatalogStatus(message, isError = false) {
   catalogStatus.textContent = message;
   catalogStatus.classList.toggle('is-error', isError);
 }
 
-// [Finds a movie group using its three-letter code.]
 function getMovie(code) {
   return movies.find((movie) => movie.code === code);
 }
 
-// [Finds one poster product using its complete product ID.]
 function getProduct(id) {
   return products.find((product) => product.id === id);
 }
 
-// [Adds the basket quantities for every size of one poster variant.]
 function quantityInBasketForVariant(productId) {
   let quantity = 0;
   for (const item of basket.values()) {
@@ -153,16 +127,13 @@ function quantityInBasketForVariant(productId) {
 
 // F. MOVIE COLLECTION VIEW
 
-// [Creates the movie card grid for the current catalog.]
 function renderMovieGrid() {
-  // [Creates one accessible button for every movie in the collection.]
   movieGrid.replaceChildren(...movies.map((movie) => {
     const poster = movie.variants[0];
     const card = document.createElement('button');
     card.type = 'button';
     card.className = 'movie-card';
     card.setAttribute('aria-label', `View ${movie.name} poster variants`);
-    // [Opens the selected movie's detail view when the card is clicked.]
     card.addEventListener('click', () => openMovie(movie.code));
 
     const imageWrap = document.createElement('span');
@@ -173,6 +144,7 @@ function renderMovieGrid() {
     image.alt = `${movie.name} — ${poster.variant}`;
     image.loading = 'lazy';
 
+    // The lead artwork stays on the card; the other two fan out as hover previews.
     const variantImages = movie.variants.slice(1).map((variant, index) => {
       const variantImage = document.createElement('img');
       variantImage.className = `movie-poster-variant movie-poster-variant-${index === 0 ? 'first' : 'second'}`;
@@ -213,7 +185,6 @@ function renderMovieGrid() {
   }));
 }
 
-// [Switches from the collection view to the detail view for one movie.]
 function openMovie(code) {
   const movie = getMovie(code);
   if (!movie) return;
@@ -227,7 +198,6 @@ function openMovie(code) {
   productView.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
-// [Closes the product detail view and returns the user to the movie collection.]
 function returnToCollection() {
   activeMovieCode = '';
   productView.hidden = true;
@@ -237,7 +207,6 @@ function returnToCollection() {
 
 // G. POSTER PRODUCT DETAIL VIEW
 
-// [Builds the selected movie, artwork choices, size choices, and purchase controls.]
 function renderProductDetail() {
   const movie = getMovie(activeMovieCode);
   const product = getProduct(selectedVariantId);
@@ -245,7 +214,6 @@ function renderProductDetail() {
     returnToCollection();
     return;
   }
-  // [Calculates how many copies remain after subtracting this variant's basket quantity.]
   const inBasket = quantityInBasketForVariant(product.id);
   const remaining = Math.max(0, product.stock - inBasket);
   selectedQuantity = Math.min(Math.max(1, selectedQuantity), Math.max(1, remaining));
@@ -278,14 +246,12 @@ function renderProductDetail() {
   variantLabel.append(variantPrompt, selectedVariantName);
   const variantOptions = document.createElement('div');
   variantOptions.className = 'variant-options';
-  // [Creates a selectable variant button for each poster artwork.]
   for (const variant of movie.variants) {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'variant-option';
     button.disabled = checkoutBusy;
     button.setAttribute('aria-pressed', String(variant.id === product.id));
-    // [Updates the selected variant and redraws the detail view after a click.]
     button.addEventListener('click', () => {
       if (checkoutBusy) return;
       selectedVariantId = variant.id;
@@ -310,14 +276,12 @@ function renderProductDetail() {
   sizeLabel.append(sizePrompt);
   const sizeOptions = document.createElement('div');
   sizeOptions.className = 'size-options';
-  // [Creates a print-size button and shows the calculated price for that size.]
   for (const size of sizes) {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'size-option';
     button.disabled = checkoutBusy;
     button.setAttribute('aria-pressed', String(size.id === selectedSize));
-    // [Updates the selected size and recalculates the purchase display after a click.]
     button.addEventListener('click', () => {
       if (checkoutBusy) return;
       selectedSize = size.id;
@@ -349,7 +313,6 @@ function renderProductDetail() {
   decrease.setAttribute('aria-label', 'Decrease quantity');
   decrease.textContent = '−';
   decrease.disabled = checkoutBusy || selectedQuantity <= 1 || remaining === 0;
-  // [Reduces the selected quantity while preventing it from falling below one.]
   decrease.addEventListener('click', () => {
     if (checkoutBusy) return;
     selectedQuantity = Math.max(1, selectedQuantity - 1);
@@ -362,7 +325,6 @@ function renderProductDetail() {
   increase.setAttribute('aria-label', 'Increase quantity');
   increase.textContent = '+';
   increase.disabled = checkoutBusy || remaining === 0 || selectedQuantity >= remaining;
-  // [Increases the selected quantity without exceeding available stock.]
   increase.addEventListener('click', () => {
     if (checkoutBusy) return;
     selectedQuantity = Math.min(remaining, selectedQuantity + 1);
@@ -375,7 +337,6 @@ function renderProductDetail() {
   addButton.className = 'add-to-cart';
   addButton.textContent = `Add · ${formatMoney(unitPriceCents(product, selectedSize) * selectedQuantity)}`;
   addButton.disabled = checkoutBusy || remaining === 0;
-  // [Adds the selected poster, size, and quantity to the basket when clicked.]
   addButton.addEventListener('click', () => addToBasket(product, selectedSize, selectedQuantity));
   purchase.append(quantity, addButton);
   copy.append(purchase);
@@ -389,12 +350,11 @@ function renderProductDetail() {
 
 // H. BASKET MUTATION AND RECEIPT RENDERING
 
-// [Checks stock, combines matching basket entries, and redraws basket information.]
 function addToBasket(product, sizeId, quantity) {
   if (checkoutBusy) return;
   const remaining = product.stock - quantityInBasketForVariant(product.id);
   if (quantity < 1 || quantity > remaining) return;
-  // [Creates a unique key so each poster and print-size combination stays separate.]
+  // Keep one line per poster and size; stock is shared across all sizes of a poster.
   const key = `${product.id}|${sizeId}`;
   const existing = basket.get(key);
   basket.set(key, { productId: product.id, sizeId, quantity: (existing?.quantity || 0) + quantity });
@@ -407,7 +367,6 @@ function addToBasket(product, sizeId, quantity) {
   if (message) message.textContent = `${quantity} ${sizes.find((size) => size.id === sizeId).label} print${quantity === 1 ? '' : 's'} added to your shortlist.`;
 }
 
-// [Changes or removes one basket line while respecting the remaining stock limit.]
 function updateBasketQuantity(key, change) {
   if (checkoutBusy) return;
   const entry = basket.get(key);
@@ -424,7 +383,7 @@ function updateBasketQuantity(key, change) {
   if (activeMovieCode) renderProductDetail();
 }
 
-// [Creates the confirmed order receipt shown after a successful checkout.]
+// Show the server-confirmed receipt in the basket panel after checkout clears it.
 function renderReceipt() {
   const heading = document.createElement('p');
   heading.className = 'eyebrow';
@@ -455,6 +414,7 @@ function renderReceipt() {
   basketItems.replaceChildren(heading, note, ...rows);
 }
 
+// Draws completed orders held in page memory; this list is not saved by the server.
 function renderOrderHistory() {
   const heading = document.createElement('p');
   heading.className = 'orders-panel-heading';
@@ -472,6 +432,7 @@ function renderOrderHistory() {
     items.className = 'order-history-items';
     for (const item of order.items) {
       const line = document.createElement('li');
+      // Reuse the catalog artwork so each history line has its matching variant thumbnail.
       const product = getProduct(item.id);
       const poster = document.createElement('img');
       poster.className = 'order-history-poster';
@@ -512,9 +473,8 @@ function renderOrderHistory() {
   ordersPanel.replaceChildren(heading, ...entries);
 }
 
-// [Rebuilds the basket sidebar with quantities, line totals, and estimated total.]
 function renderBasket() {
-  // [Reads every basket entry and adds all quantities for the basket count.]
+  // The basket shows a receipt when empty after checkout; otherwise it shows its current lines.
   const entries = [...basket.entries()];
   const totalQuantity = entries.reduce((sum, [, entry]) => sum + entry.quantity, 0);
   document.querySelector('#basket-count-side').textContent = String(totalQuantity);
@@ -559,7 +519,6 @@ function renderBasket() {
       decrement.type = 'button';
       decrement.textContent = '−';
       decrement.setAttribute('aria-label', `Remove one ${size.label} ${product.name} poster`);
-      // [Registers basket controls so users can reduce or increase a quantity.]
       decrement.addEventListener('click', () => updateBasketQuantity(key, -1));
       const count = document.createElement('span');
       count.textContent = String(entry.quantity);
@@ -588,7 +547,6 @@ function renderBasket() {
   resetStockButton.disabled = products.length === 0 || resetBusy || checkoutBusy;
 }
 
-// [Redraws the collection, basket, and active product detail after shared state changes.]
 function renderAll() {
   renderMovieGrid();
   renderBasket();
@@ -597,16 +555,14 @@ function renderAll() {
 
 // I. SERVER API: LOAD CATALOG
 
-// [Requests the poster catalog from the Node.js server and prepares it for display.]
 async function loadCatalog() {
-  // [Requires HTTP serving because browser file access cannot use the app API.]
+  // The API is served over HTTP; opening this page directly from disk cannot reach it.
   if (window.location.protocol === 'file:') {
     setCatalogStatus('Open the app through the Node server with npm start to load the poster catalog.', true);
     return;
   }
 
   try {
-    // [Sends an HTTP GET request to receive the current poster products.]
     const response = await fetch('/api/products');
     if (!response.ok) throw new Error(`Catalog request failed with HTTP ${response.status}.`);
     const result = await response.json();
@@ -622,14 +578,12 @@ async function loadCatalog() {
 
 // J. SERVER API: RESET INVENTORY
 
-// [Requests the server to restore stock and then updates the local catalog.]
 async function resetInventory() {
   if (resetBusy || products.length === 0) return;
   resetBusy = true;
   resetStatus.textContent = 'Resetting inventory…';
   renderBasket();
   try {
-    // [Sends an HTTP POST request that asks the server to reset inventory.]
     const response = await fetch('/api/reset', { method: 'POST' });
     const result = await response.json();
     if (!response.ok) throw new Error(result.error || `Inventory reset failed with HTTP ${response.status}.`);
@@ -650,17 +604,13 @@ async function resetInventory() {
 
 // K. CHECKOUT RESPONSE VALIDATION
 
-// [Validates the receipt and refreshed catalog returned by the checkout API.]
 function validateCheckoutResponse(result) {
-  // [Rejects a response that lacks the required receipt, total, or product array.]
   if (!result || !Array.isArray(result.items) || result.items.length === 0
       || !Number.isSafeInteger(result.totalCents) || result.totalCents < 0
       || !Array.isArray(result.products)) {
     throw new Error('The checkout API returned an incomplete confirmation.');
   }
-  // [Rebuilds movie groups only after confirming that the product array is valid.]
   const refreshedMovies = buildMovieGroups(result.products);
-  // [Creates a set of accepted receipt size names for field validation.]
   const validSizes = new Set(sizes.map((size) => size.label));
   for (const item of result.items) {
     if (!item || typeof item.id !== 'string' || typeof item.name !== 'string'
@@ -677,7 +627,7 @@ function validateCheckoutResponse(result) {
 
 // L. SERVER API: CONFIRM CHECKOUT
 
-// [Sends basket items to COBOL through Node.js and shows the confirmed result.]
+// Sends the basket to the Node API, which asks COBOL to confirm stock and the total.
 async function checkout() {
   if (checkoutBusy || resetBusy || basket.size === 0) return;
   checkoutBusy = true;
@@ -685,13 +635,11 @@ async function checkout() {
   renderBasket();
 
   try {
-    // [Sends the basket as JSON to the checkout API using an HTTP POST request.]
     const response = await fetch('/api/checkout', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ items: [...basket.values()] }),
     });
-    // [Reads the server's JSON result inside a separate error-handling block.]
     let result;
     try {
       result = await response.json();
@@ -703,10 +651,10 @@ async function checkout() {
       throw new Error(`${result?.error || `Checkout failed with HTTP ${response.status}.`}${product}`);
     }
 
-    // [Accepts the checkout result only after all receipt fields are validated.]
     const refreshedMovies = validateCheckoutResponse(result);
     products = result.products;
     movies = refreshedMovies;
+    // Record only confirmed orders, then keep the receipt visible after clearing the basket.
     orderHistory.unshift({
       orderNumber: `IVY-${String(nextOrderNumber).padStart(4, '0')}`,
       items: result.items,
@@ -719,7 +667,7 @@ async function checkout() {
     renderAll();
     resetStatus.textContent = 'Order confirmed. No real payment was processed.';
 
-    // [Performs a second catalog request to confirm the latest stock values.]
+    // Refresh stock after confirmation; a refresh failure does not undo the order.
     try {
       const productsResponse = await fetch('/api/products');
       if (!productsResponse.ok) {
@@ -746,7 +694,6 @@ async function checkout() {
 
 // M. PAGE STARTUP AND EVENT LISTENERS
 
-// [Connects navigation and control buttons to their corresponding JavaScript actions.]
 function setOrdersPanelOpen(isOpen) {
   ordersPanel.hidden = !isOpen;
   ordersToggle.setAttribute('aria-expanded', String(isOpen));
@@ -768,6 +715,5 @@ document.addEventListener('keydown', (event) => {
 resetStockButton.addEventListener('click', resetInventory);
 checkoutButton.addEventListener('click', checkout);
 
-// [Starts the application by loading the catalog as soon as the script runs.]
 renderOrderHistory();
 loadCatalog();

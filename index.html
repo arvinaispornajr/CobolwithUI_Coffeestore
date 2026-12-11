@@ -31,36 +31,35 @@
     <header class="topbar">
       <!-- [Links the IVY Posters brand back to the store home page.] -->
       <a class="wordmark" href="/" aria-label="IVY Posters home">
-        <!-- [Displays the brand mark and text while hiding the decorative mark from screen readers.] -->
-        <span class="brand-mark" aria-hidden="true">I</span>
+        <!-- [Displays the ivy logo while hiding the decorative image from screen readers.] -->
+        <img class="brand-mark" src="/assets/brand/ivy-logo.png" alt="" aria-hidden="true">
         <span>IVY <span class="wordmark-light">POSTERS</span></span>
       </a>
-      <p class="topbar-tagline">HIGH QUALITY PRINTS</p>
+      <p class="topbar-tagline">PREMIUM PRINTS FOR PREMIUM TASTE</p>
       <!-- [Provides a button that app.js uses to scroll to the basket and show its item count.] -->
       <button id="cart-jump" class="cart-jump" type="button">
         Your collection <span id="basket-count" class="basket-count">0</span>
       </button>
     </header>
 
-    <!-- E. HERO SECTION AND FEATURED POSTER ARTWORK -->
+    <!-- E. FULL-BLEED HERO SECTION -->
 
     <main>
       <!-- [Introduces the store and connects the section heading to its accessible label.] -->
       <section class="hero" aria-labelledby="page-title">
         <div class="hero-copy">
           <p class="eyebrow">THE IVY POSTER EDITION</p>
-          <h1 id="page-title">Stories worth<br><em>keeping.</em></h1>
-          <p class="hero-description">A considered collection of cinema, reimagined as art for your walls.</p>
+          <h1 id="page-title">For the love of<br><em>cinema.</em></h1>
           <a class="hero-link" href="#collection">Explore the collection <span aria-hidden="true">↓</span></a>
         </div>
-        <!-- [Displays one featured poster; app.js updates hero-poster when the catalog loads.] -->
-        <div class="hero-art" aria-hidden="true">
-          <div class="hero-art-frame">
-            <img id="hero-poster" alt="">
+        <div class="hero-display">
+          <div class="hero-posters">
+            <img class="hero-poster hero-poster-left" src="/assets/brand/hero-poster-left.webp" alt="Left movie poster">
+            <img class="hero-poster hero-poster-center" src="/assets/brand/hero-poster-center.webp" alt="Center movie poster">
+            <img class="hero-poster hero-poster-right" src="/assets/brand/hero-poster-right.webp" alt="Right movie poster">
           </div>
-          <span class="hero-art-note">A FRAME FOR EVERY STORY</span>
+          <p class="hero-tagline">PREMIUM PRINTS FOR PREMIUM TASTE</p>
         </div>
-        <div class="hero-index" aria-hidden="true"><span>01</span> / 10</div>
       </section>
 
       <!-- F. CATALOG LOADING STATUS -->

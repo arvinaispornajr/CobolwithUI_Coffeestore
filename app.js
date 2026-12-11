@@ -36,7 +36,6 @@ let lastReceipt = null;
 const catalogStatus = document.querySelector('#catalog-status');
 const movieGrid = document.querySelector('#movie-grid');
 const movieCount = document.querySelector('#movie-count');
-const heroPoster = document.querySelector('#hero-poster');
 const collectionView = document.querySelector('#collection-view');
 const productView = document.querySelector('#product-view');
 const productDetail = document.querySelector('#product-detail');
@@ -148,7 +147,6 @@ function quantityInBasketForVariant(productId) {
 // [Creates the movie card grid and updates the displayed movie count.]
 function renderMovieGrid() {
   movieCount.textContent = String(movies.length).padStart(2, '0');
-  heroPoster.src = movies[0].variants[0].image;
   // [Creates one accessible button for every movie in the collection.]
   movieGrid.replaceChildren(...movies.map((movie) => {
     const poster = movie.variants[0];
@@ -167,6 +165,16 @@ function renderMovieGrid() {
     image.alt = `${movie.name} — ${poster.variant}`;
     image.loading = 'lazy';
 
+    const variantImages = movie.variants.slice(1).map((variant, index) => {
+      const variantImage = document.createElement('img');
+      variantImage.className = `movie-poster-variant movie-poster-variant-${index === 0 ? 'first' : 'second'}`;
+      variantImage.src = variant.image;
+      variantImage.alt = '';
+      variantImage.loading = 'lazy';
+      variantImage.setAttribute('aria-hidden', 'true');
+      return variantImage;
+    });
+
     const overlay = document.createElement('span');
     overlay.className = 'poster-overlay';
     const overlayText = document.createElement('span');
@@ -176,7 +184,7 @@ function renderMovieGrid() {
     arrow.setAttribute('aria-hidden', 'true');
     arrow.textContent = '↗';
     overlay.append(overlayText, arrow);
-    imageWrap.append(image, overlay);
+    imageWrap.append(...variantImages, image, overlay);
 
     const copy = document.createElement('span');
     copy.className = 'movie-card-copy';
@@ -186,11 +194,11 @@ function renderMovieGrid() {
     title.textContent = movie.name;
     const meta = document.createElement('span');
     meta.className = 'movie-card-meta';
-    meta.textContent = `Tier ${movie.tier} · 3 variants`;
+    meta.textContent = '3 variants';
     text.append(title, meta);
     const price = document.createElement('span');
     price.className = 'movie-card-price';
-    price.textContent = `From ${formatMoney(poster.basePriceCents)}`;
+    price.textContent = formatMoney(poster.basePriceCents);
     copy.append(text, price);
     card.append(imageWrap, copy);
     return card;

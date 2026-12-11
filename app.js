@@ -8,6 +8,11 @@ const sizes = [
   { id: 'medium', label: 'Medium', numerator: 3, denominator: 2 },
   { id: 'large', label: 'Large', numerator: 2, denominator: 1 },
 ];
+const sizeDimensions = {
+  small: '12 × 18 in',
+  medium: '18 × 27 in',
+  large: '24 × 36 in',
+};
 
 // [Stores the complete poster catalog received from the server.]
 let products = [];
@@ -15,6 +20,8 @@ let products = [];
 let movies = [];
 // [Stores selected poster and size combinations as entries in the shopper's basket.]
 const basket = new Map();
+const orderHistory = [];
+let nextOrderNumber = 1;
 // [Stores the movie currently shown in the product detail view.]
 let activeMovieCode = '';
 // [Stores the currently selected poster variant ID.]
@@ -35,7 +42,6 @@ let lastReceipt = null;
 // [Gets page elements once so JavaScript can update their content and behavior.]
 const catalogStatus = document.querySelector('#catalog-status');
 const movieGrid = document.querySelector('#movie-grid');
-const movieCount = document.querySelector('#movie-count');
 const collectionView = document.querySelector('#collection-view');
 const productView = document.querySelector('#product-view');
 const productDetail = document.querySelector('#product-detail');
@@ -47,6 +53,9 @@ const estimateDisclaimer = estimateNote.textContent;
 const checkoutButton = document.querySelector('#checkout-button');
 const resetStockButton = document.querySelector('#reset-stock');
 const resetStatus = document.querySelector('#reset-status');
+const ordersMenu = document.querySelector('#orders-menu');
+const ordersToggle = document.querySelector('#orders-toggle');
+const ordersPanel = document.querySelector('#orders-panel');
 
 // C. MONEY AND PRICE CALCULATIONS
 
@@ -144,9 +153,8 @@ function quantityInBasketForVariant(productId) {
 
 // F. MOVIE COLLECTION VIEW
 
-// [Creates the movie card grid and updates the displayed movie count.]
+// [Creates the movie card grid for the current catalog.]
 function renderMovieGrid() {
-  movieCount.textContent = String(movies.length).padStart(2, '0');
   // [Creates one accessible button for every movie in the collection.]
   movieGrid.replaceChildren(...movies.map((movie) => {
     const poster = movie.variants[0];
@@ -252,9 +260,6 @@ function renderProductDetail() {
 
   const copy = document.createElement('div');
   copy.className = 'detail-copy';
-  const tier = document.createElement('span');
-  tier.className = 'detail-tier';
-  tier.textContent = `Tier ${movie.tier} poster edition`;
   const title = document.createElement('h2');
   title.className = 'detail-title';
   title.id = 'product-title';
@@ -262,7 +267,7 @@ function renderProductDetail() {
   const subtitle = document.createElement('p');
   subtitle.className = 'detail-subtitle';
   subtitle.textContent = 'Choose your artwork and preferred print size.';
-  copy.append(tier, title, subtitle);
+  copy.append(title, subtitle);
 
   const variantLabel = document.createElement('div');
   variantLabel.className = 'option-label';
@@ -320,9 +325,12 @@ function renderProductDetail() {
     });
     const sizeName = document.createElement('span');
     sizeName.textContent = size.label;
+    const dimensions = document.createElement('span');
+    dimensions.className = 'size-dimensions';
+    dimensions.textContent = sizeDimensions[size.id];
     const price = document.createElement('strong');
     price.textContent = formatMoney(unitPriceCents(product, size.id));
-    button.append(sizeName, price);
+    button.append(sizeName, dimensions, price);
     sizeOptions.append(button);
   }
   copy.append(sizeLabel, sizeOptions);
@@ -423,7 +431,7 @@ function renderReceipt() {
   heading.textContent = 'ORDER CONFIRMED';
   const note = document.createElement('p');
   note.className = 'empty-state';
-  note.textContent = 'Your poster order is confirmed. No payment was processed.';
+  note.textContent = 'Your poster order is confirmed. No real payment was processed.';
   const rows = lastReceipt.items.map((item) => {
     const row = document.createElement('div');
     row.className = 'basket-line';
@@ -447,12 +455,68 @@ function renderReceipt() {
   basketItems.replaceChildren(heading, note, ...rows);
 }
 
+function renderOrderHistory() {
+  const heading = document.createElement('p');
+  heading.className = 'orders-panel-heading';
+  heading.textContent = 'Completed orders';
+
+  const entries = orderHistory.map((order) => {
+    const entry = document.createElement('article');
+    entry.className = 'order-history-entry';
+
+    const number = document.createElement('h3');
+    number.className = 'order-history-number';
+    number.textContent = order.orderNumber;
+
+    const items = document.createElement('ul');
+    items.className = 'order-history-items';
+    for (const item of order.items) {
+      const line = document.createElement('li');
+      const product = getProduct(item.id);
+      const poster = document.createElement('img');
+      poster.className = 'order-history-poster';
+      poster.src = product.image;
+      poster.alt = `${item.name}, ${item.variant}`;
+      poster.loading = 'lazy';
+      const name = document.createElement('span');
+      name.className = 'order-history-item-name';
+      name.textContent = item.name;
+      const details = document.createElement('span');
+      details.className = 'order-history-item-details';
+      details.textContent = `${item.variant} · ${item.size} · Quantity ${item.quantity}`;
+      const copy = document.createElement('div');
+      copy.className = 'order-history-item-copy';
+      copy.append(name, details);
+      line.append(poster, copy);
+      items.append(line);
+    }
+
+    const total = document.createElement('p');
+    total.className = 'order-history-total';
+    const totalLabel = document.createElement('span');
+    totalLabel.textContent = 'Confirmed total';
+    const totalValue = document.createElement('strong');
+    totalValue.textContent = formatMoney(order.totalCents);
+    total.append(totalLabel, totalValue);
+
+    entry.append(number, items, total);
+    return entry;
+  });
+
+  if (entries.length === 0) {
+    const empty = document.createElement('p');
+    empty.className = 'orders-empty';
+    empty.textContent = 'No completed orders yet.';
+    entries.push(empty);
+  }
+  ordersPanel.replaceChildren(heading, ...entries);
+}
+
 // [Rebuilds the basket sidebar with quantities, line totals, and estimated total.]
 function renderBasket() {
   // [Reads every basket entry and adds all quantities for the basket count.]
   const entries = [...basket.entries()];
   const totalQuantity = entries.reduce((sum, [, entry]) => sum + entry.quantity, 0);
-  document.querySelector('#basket-count').textContent = String(totalQuantity);
   document.querySelector('#basket-count-side').textContent = String(totalQuantity);
 
   let totalCents = 0;
@@ -462,7 +526,7 @@ function renderBasket() {
   } else if (entries.length === 0) {
     const empty = document.createElement('p');
     empty.className = 'empty-state';
-    empty.textContent = 'Your shortlist is waiting for its first story.';
+    empty.textContent = 'Your shortlist is waiting for its first poster.';
     basketItems.replaceChildren(empty);
   } else {
     const rows = entries.map(([key, entry]) => {
@@ -513,9 +577,9 @@ function renderBasket() {
     basketItems.replaceChildren(...rows);
   }
   basketTotal.textContent = formatMoney(totalCents);
-  basketTotalLabel.textContent = lastReceipt && entries.length === 0 ? 'COBOL-confirmed total' : 'Estimated total';
+  basketTotalLabel.textContent = lastReceipt && entries.length === 0 ? 'Confirmed order total' : 'Estimated total';
   estimateNote.textContent = lastReceipt && entries.length === 0
-    ? 'Your total and stock availability have been confirmed by the COBOL checkout system. No payment was processed.'
+    ? 'Your total and stock availability have been confirmed. No real payment was processed.'
     : estimateDisclaimer;
   checkoutButton.disabled = checkoutBusy || resetBusy || entries.length === 0 || products.length === 0;
   checkoutButton.textContent = checkoutBusy
@@ -550,7 +614,7 @@ async function loadCatalog() {
     products = result.products;
     movies = buildMovieGroups(products);
     renderAll();
-    setCatalogStatus(`${products.length} poster variants across ${movies.length} films. Basket totals are estimates until COBOL confirms an order.`);
+    setCatalogStatus('');
   } catch (error) {
     setCatalogStatus(`${error.message} Start the server with npm start and reload this page.`, true);
   }
@@ -643,10 +707,17 @@ async function checkout() {
     const refreshedMovies = validateCheckoutResponse(result);
     products = result.products;
     movies = refreshedMovies;
+    orderHistory.unshift({
+      orderNumber: `IVY-${String(nextOrderNumber).padStart(4, '0')}`,
+      items: result.items,
+      totalCents: result.totalCents,
+    });
+    nextOrderNumber += 1;
+    renderOrderHistory();
     lastReceipt = { items: result.items, totalCents: result.totalCents };
     basket.clear();
     renderAll();
-    resetStatus.textContent = 'Order confirmed. No payment was processed.';
+    resetStatus.textContent = 'Order confirmed. No real payment was processed.';
 
     // [Performs a second catalog request to confirm the latest stock values.]
     try {
@@ -663,7 +734,7 @@ async function checkout() {
       movies = refreshedCatalogMovies;
       renderAll();
     } catch (error) {
-      resetStatus.textContent = `Order confirmed. Stock refresh failed: ${error.message} Reload the page to refresh inventory. No payment was processed.`;
+      resetStatus.textContent = `Order confirmed. Stock refresh failed: ${error.message} Reload the page to refresh inventory. No real payment was processed.`;
     }
   } catch (error) {
     resetStatus.textContent = `Order not confirmed. ${error.message} Your shortlist is unchanged.`;
@@ -676,12 +747,27 @@ async function checkout() {
 // M. PAGE STARTUP AND EVENT LISTENERS
 
 // [Connects navigation and control buttons to their corresponding JavaScript actions.]
+function setOrdersPanelOpen(isOpen) {
+  ordersPanel.hidden = !isOpen;
+  ordersToggle.setAttribute('aria-expanded', String(isOpen));
+}
+
 document.querySelector('#back-to-collection').addEventListener('click', returnToCollection);
-document.querySelector('#cart-jump').addEventListener('click', () => {
-  document.querySelector('#basket').scrollIntoView({ behavior: 'smooth', block: 'start' });
+ordersToggle.addEventListener('click', () => {
+  setOrdersPanelOpen(ordersPanel.hidden);
+});
+document.addEventListener('click', (event) => {
+  if (!ordersMenu.contains(event.target)) setOrdersPanelOpen(false);
+});
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && !ordersPanel.hidden) {
+    setOrdersPanelOpen(false);
+    ordersToggle.focus();
+  }
 });
 resetStockButton.addEventListener('click', resetInventory);
 checkoutButton.addEventListener('click', checkout);
 
 // [Starts the application by loading the catalog as soon as the script runs.]
+renderOrderHistory();
 loadCatalog();

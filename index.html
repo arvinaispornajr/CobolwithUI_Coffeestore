@@ -27,7 +27,7 @@
   <!-- D. HEADER AND IVY POSTERS BRANDING -->
 
   <body>
-    <!-- [Contains the store wordmark, tagline, and shortcut to the shopping basket.] -->
+    <!-- [Contains the store wordmark, tagline, and order-history control.] -->
     <header class="topbar">
       <!-- [Links the IVY Posters brand back to the store home page.] -->
       <a class="wordmark" href="/" aria-label="IVY Posters home">
@@ -36,10 +36,14 @@
         <span>IVY <span class="wordmark-light">POSTERS</span></span>
       </a>
       <p class="topbar-tagline">PREMIUM PRINTS FOR PREMIUM TASTE</p>
-      <!-- [Provides a button that app.js uses to scroll to the basket and show its item count.] -->
-      <button id="cart-jump" class="cart-jump" type="button">
-        Your collection <span id="basket-count" class="basket-count">0</span>
-      </button>
+      <div class="topbar-actions">
+        <div id="orders-menu" class="orders-menu">
+          <button id="orders-toggle" class="orders-toggle" type="button" aria-expanded="false" aria-controls="orders-panel">
+            My Orders
+          </button>
+          <div id="orders-panel" class="orders-panel" role="region" aria-label="Completed orders" hidden></div>
+        </div>
+      </div>
     </header>
 
     <!-- E. FULL-BLEED HERO SECTION -->
@@ -50,7 +54,7 @@
         <div class="hero-copy">
           <p class="eyebrow">THE IVY POSTER EDITION</p>
           <h1 id="page-title">For the love of<br><em>cinema.</em></h1>
-          <a class="hero-link" href="#collection">Explore the collection <span aria-hidden="true">↓</span></a>
+          <a class="hero-link" href="#movie-grid">Explore the collection <span aria-hidden="true">↓</span></a>
         </div>
         <div class="hero-display">
           <div class="hero-posters">
@@ -59,6 +63,20 @@
             <img class="hero-poster hero-poster-right" src="/assets/brand/hero-poster-right.webp" alt="Right movie poster">
           </div>
           <p class="hero-tagline">PREMIUM PRINTS FOR PREMIUM TASTE</p>
+        </div>
+      </section>
+
+      <section class="collection-intro" aria-labelledby="collection-intro-title">
+        <div class="collection-intro-heading">
+          <p class="eyebrow">THE 2026 MOVIE COLLECTION</p>
+          <h2 id="collection-intro-title" class="collection-intro-title">WHAT A YEAR FOR MOVIES.</h2>
+        </div>
+        <div class="collection-intro-body">
+          <p class="collection-intro-description">2026 brought us plenty of reasons to love going to the movies. From exciting new releases to highly anticipated blockbusters, it's been a year worth remembering. Celebrate the films that made it special with our collection of movie posters.</p>
+          <ul class="collection-intro-details" aria-label="Collection details">
+            <li>10 FEATURED FILMS</li>
+            <li>30 POSTER DESIGNS</li>
+          </ul>
         </div>
       </section>
 
@@ -73,16 +91,7 @@
       <div class="store-layout">
         <div class="browse-panel">
           <!-- [Contains the collection view and gives it a heading for accessibility.] -->
-          <section id="collection-view" class="collection-view" aria-labelledby="collection-title">
-            <!-- [Provides the collection heading and anchor used for scrolling.] -->
-            <div class="section-heading" id="collection">
-              <div>
-                <p class="eyebrow">CURATED FOR YOUR WALL</p>
-                <h2 id="collection-title">The collection</h2>
-              </div>
-              <!-- [The movie-count span is filled by app.js with the number of available films.] -->
-              <span class="collection-count"><span id="movie-count">—</span> FILMS</span>
-            </div>
+          <section id="collection-view" class="collection-view" aria-labelledby="collection-intro-title">
             <!-- [app.js creates the individual movie poster cards inside this grid.] -->
             <div id="movie-grid" class="movie-grid"></div>
           </section>
@@ -114,7 +123,7 @@
           </div>
           <!-- [app.js replaces this area with basket lines or an empty-state message.] -->
           <div id="basket-items" class="basket-items">
-            <p class="empty-state">Your shortlist is waiting for its first story.</p>
+            <p class="empty-state">Your shortlist is waiting for its first poster.</p>
           </div>
           <!-- J. ESTIMATED TOTAL AND CHECKOUT CONTROLS -->
 
@@ -124,7 +133,7 @@
             <strong id="basket-total">₱0.00</strong>
           </div>
           <!-- [Explains whether the shown total is only an estimate or a COBOL-confirmed result.] -->
-          <p class="estimate-note">A frontend estimate only. Final pricing and stock confirmation will be provided when COBOL checkout is connected.</p>
+          <p class="estimate-note">Your total is an estimate. Final pricing and availability are confirmed at checkout.</p>
           <!-- [Starts disabled; app.js enables it when a valid basket and server catalog are ready.] -->
           <button id="checkout-button" class="checkout-button" type="button" disabled>Checkout coming soon</button>
 
@@ -143,8 +152,8 @@
     <!-- [Displays the store identity and a short cinema-themed brand statement.] -->
     <footer class="site-footer">
       <a class="footer-brand" href="/" aria-label="IVY Posters home">IVY POSTERS</a>
-      <span>HIGH QUALITY PRINTS</span>
-      <span>MADE FOR THE LOVE OF CINEMA</span>
+      <span>PREMIUM PRINTS FOR PREMIUM TASTE</span>
+      <span>FOR THE LOVE OF CINEMA</span>
     </footer>
   </body>
 </html>

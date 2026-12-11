@@ -339,5 +339,5 @@ const server = http.createServer(async (request, response) => {
 // N. START THE SERVER
 
 server.listen(PORT, '0.0.0.0', () => {
-  console.log(`Corner Shop listening on http://0.0.0.0:${PORT}`);
+  console.log(`IVY Posters listening on http://0.0.0.0:${PORT}`);
 });

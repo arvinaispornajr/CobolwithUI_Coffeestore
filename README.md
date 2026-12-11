@@ -1,76 +1,157 @@
-# Corner Shop Project
+# IVY Posters
 
-The working shop project follows this path:
+IVY Posters is a classroom project for browsing and ordering movie poster prints. Its checkout demonstrates how a browser interface, a Node.js API, and a GnuCOBOL program can work together:
 
 ```text
-Browser UI → Node.js API → compiled GnuCOBOL checkout
+Browser UI → Node.js API → GnuCOBOL checkout program
 ```
 
-This is a demo only. It has no payment processing, customer accounts, or personal data. Inventory is held in the running Node process and resets when the server restarts.
+The browser displays the movie collection, poster choices, sizes, and a shopping cart. Node.js serves the website, validates API requests, and manages the in-memory catalog. For checkout, it sends the order and current stock to the compiled COBOL program. COBOL checks stock and calculates the confirmed total; Node.js updates the catalog and returns a receipt.
 
-## Start Here
+This is a demo only. It does not process real payments or provide customer accounts. Inventory is held in the running Node.js process and resets when the server restarts.
 
-You do not need to install Visual Studio, Node.js, or COBOL on your computer. Work in GitHub Codespaces in your browser.
+## Run in GitHub Codespaces
 
-**First, the three GitHub words:**
+Codespaces provides the development environment in your browser. The project’s container installs GnuCOBOL, and its setup command builds the COBOL program when the Codespace is created.
 
-- **Fork** means make your own copy of this project in your GitHub account.
-- **Codespaces** is an online coding workspace that opens in your browser.
-- **Pull** means get newer changes into a copy you already have. You do not need to pull to start.
+1. Open this project in GitHub Codespaces and wait for setup to finish.
+2. In the Codespaces terminal, build the checkout program:
 
-**Do these steps in order:**
+   ```sh
+   npm run build:cobol
+   ```
 
-1. Open the [project repository](https://github.com/emaximus21/CobolwithUI_Coffeestore).
-2. Click **Fork** near the top-right, then click **Create fork**. You now have your own copy.
-3. Open your new fork. Click **Code → Codespaces → Create codespace on main**. Make sure you are on your fork, not the original repository.
-4. Wait for setup to finish. It installs Node.js and GnuCOBOL and compiles the COBOL program automatically.
-5. In the Codespaces terminal, type `npm start` and press Enter.
-6. Open port `4173` when Codespaces offers it, or select port `4173` in the **Ports** tab.
+3. Start the website and API:
 
-The hosted [lesson](https://emaximus21.github.io/CobolwithUI_Coffeestore/) and [browser shop preview](https://emaximus21.github.io/CobolwithUI_Coffeestore/shop.html) are optional. GitHub Pages cannot run the Node API or COBOL, so use your Codespace for the real checkout.
+   ```sh
+   npm start
+   ```
 
-## If You Edit COBOL
+4. Open port **4173** from the Codespaces notification or the **Ports** tab. The app is served from that forwarded port.
 
-After changing `backend/shop.cbl`, rebuild it before testing:
+The server listens on port `4173` by default. It uses the `PORT` environment variable instead if one is set. If the build reports that `cobc` is missing, rebuild the Codespace container so its GnuCOBOL installation is applied. After editing `backend/shop.cbl`, run `npm run build:cobol` again before restarting or testing the app.
 
-```sh
-npm run build:cobol
+## Shop features
+
+- The collection contains **10 movies**, each with **Variant A**, **Variant B**, and **Variant C** poster artwork (30 poster variants total).
+- Each poster variant starts with **20 in-stock copies**.
+- Choose a print size: **Small**, **Medium**, or **Large**.
+- Each movie belongs to one of three base-price tiers: **₱150**, **₱200**, or **₱250**. Size multipliers are **1×** for Small, **1.5×** for Medium, and **2×** for Large.
+- Add poster and size selections to the cart, adjust quantities, and confirm an order.
+- A successful checkout shows a receipt with the ordered posters, sizes, quantities, unit prices, and subtotals. Stock is updated only after COBOL confirms the order.
+- The **Reset inventory** button restores the starting stock. It does not clear the cart.
+
+The cart total shown before checkout is an estimate. The COBOL program confirms the final total and available stock. Checkout confirms an order for this demo only; **no payment is collected or processed**.
+
+## API
+
+The Node.js server serves the website and these JSON endpoints. Prices and totals ending in `Cents` are amounts in centavos: for example, `15000` represents **₱150.00**.
+
+### `GET /api/status`
+
+Runs a health check against the compiled COBOL program.
+
+Success (`200`):
+
+```json
+{
+  "api": "connected",
+  "cobolConnected": true
+}
 ```
 
-Then restart the app with `npm start`. Check `GET /api/status` to confirm that the compiled COBOL program is connected. If `cobc` is missing, use **Codespaces: Rebuild Container** from the Command Palette.
+If COBOL is unavailable or responds unexpectedly, the server returns `503` with `api`, `cobolConnected: false`, and an `error`; it may also include `detail` and `fix` to help diagnose the problem.
 
-## Classroom Stages
+### `GET /api/products`
 
-1. **UI:** work in `index.html`, `styles.css`, and `app.js`. The browser loads products from the API, keeps basket changes local, and submits the basket only when Place order is selected. Opening `index.html` directly is a labeled browser-only preview; its checkout is disabled.
-2. **API:** work in `server.js`. The Node server binds to `0.0.0.0:4173`, serves the UI, validates the request shape, and passes the current catalog, stock, and quantities to the COBOL executable. It updates stock only after a valid COBOL result.
-3. **COBOL:** work in `backend/shop.cbl`. It validates order quantities against stock, rejects an oversell, calculates remaining stock and total cents, and writes a machine-readable result for the API. Rebuild with `npm run build:cobol`.
+Returns the current catalog and stock levels:
 
-## Catalog
+```json
+{
+  "products": [
+    {
+      "id": "ODY-1",
+      "name": "The Odyssey",
+      "variant": "Variant A",
+      "tier": "III",
+      "basePriceCents": 25000,
+      "priceCents": 25000,
+      "stock": 20,
+      "image": "/assets/posters/ODY-1.webp"
+    }
+  ]
+}
+```
 
-| Product | Price | Starting stock |
-| --- | ---: | ---: |
-| Espresso machine | $185.00 | 8 |
-| Ceramic mug | $12.50 | 12 |
-| Coffee beans | $16.00 | 20 |
+The real response contains all 30 poster variants. `priceCents` is the same base price as `basePriceCents`; the selected print size determines the final unit price.
 
-Adding an item changes only the basket. Stock changes after a successful checkout response.
+### `POST /api/checkout`
 
-## API Contract
+Submit a non-empty `items` array. Each item must have a product variant ID, a size ID (`small`, `medium`, or `large`), and a positive integer quantity. A poster-and-size combination may appear only once per order.
 
-- `GET /api/status` runs the compiled COBOL health check. A connected response is `{"api":"connected","cobolConnected":true}`. If the executable is missing or fails, the API reports an error and build instructions; it never replaces COBOL calculations with JavaScript.
-- `GET /api/products` returns `{ "products": [{ "id", "name", "priceCents", "stock" }] }`.
-- `POST /api/checkout` accepts `{ "items": [{ "id": "espresso-machine", "quantity": 2 }] }`.
-- `POST /api/reset` restores the starting stock for all products and returns the refreshed product list. The Reset stock button uses this route, so the browser and API stay in sync.
-- A successful order returns receipt `items` with quantities and line totals, updated `products`, and `totalCents`. For two espresso machines the response has stock `6` and total `37000`.
-- Invalid requests return `400`; stock conflicts return `409`; an unavailable COBOL executable returns `503`. Failed orders do not update stock.
+Request:
 
-The API and COBOL program exchange one fixed-width input record per catalog product. Each record contains a signed six-digit quantity, eight-digit unit price in cents, and six-digit stock. COBOL returns either an error or the three remaining-stock values and total cents.
+```json
+{
+  "items": [
+    {
+      "productId": "ODY-1",
+      "sizeId": "small",
+      "quantity": 1
+    }
+  ]
+}
+```
 
-## Project Map
+On success (`200`), the response has this shape:
 
-The default `main` branch is the working app. The separate `gh-pages` branch publishes the lesson site, so its files do not appear in the Codespaces project workspace.
+```text
+{
+  items: [receipt item, ...],
+  products: [updated product, ...],
+  totalCents: integer
+}
+```
 
-- **UI:** `index.html`, `styles.css`, and `app.js`
-- **API:** `server.js`
-- **COBOL checkout:** `backend/shop.cbl`
-- **Codespaces setup:** `.devcontainer/`
+Each receipt item has the following fields:
+
+```json
+{
+  "id": "ODY-1",
+  "name": "The Odyssey",
+  "variant": "Variant A",
+  "size": "Small",
+  "quantity": 1,
+  "unitPriceCents": 25000,
+  "subtotalCents": 25000
+}
+```
+
+`products` is the full array of 30 updated product records, with the same fields as in `GET /api/products` and stock updated after the order. The response’s `items` and `totalCents` are used to display the receipt in the browser.
+
+Common error statuses include `400` for invalid input or an unknown product, `409` when requested quantities exceed stock, `502` when the COBOL program returns an unexpected-format or inconsistent checkout result, and `503` when the COBOL checkout program cannot run. Error responses include an `error` field; some also include a `code`, `productId`, `detail`, or `fix`. Failed checkouts do not update stock.
+
+### `POST /api/reset`
+
+Takes no request body. Restores every poster variant to its starting stock of 20 and returns the catalog in the same `{ "products": [...] }` shape as `GET /api/products`.
+
+Unknown API routes return `404` with an `error` field. Request bodies must be valid JSON and cannot exceed 16,384 characters.
+
+## Project structure
+
+- `index.html` — page structure and store content.
+- `styles.css` — layout, visual styles, and responsive design.
+- `app.js` — loads the catalog, builds the collection and product views, manages the cart, and submits checkout/reset requests.
+- `server.js` — serves the website and API, validates checkout, invokes COBOL, and updates in-memory stock.
+- `backend/shop.cbl` — validates stock and calculates checkout totals.
+- `backend/shop` — compiled COBOL executable created by the build command; do not edit this generated file.
+- `scripts/build-cobol.sh` — checks for the GnuCOBOL compiler and builds `backend/shop`.
+- `assets/posters/` — poster artwork used by the catalog.
+- `.devcontainer/` — Codespaces container and setup configuration.
+- `package.json` — project scripts, including `npm run build:cobol` and `npm start`.
+
+## Classroom layers
+
+1. **Browser UI:** `index.html`, `styles.css`, and `app.js` present the catalog and manage the cart.
+2. **API:** `server.js` serves the UI, validates requests, and coordinates the catalog and checkout.
+3. **Checkout program:** `backend/shop.cbl` checks available stock and calculates the total; Node.js uses its response to confirm the order and update inventory.

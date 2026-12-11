@@ -1,8 +1,8 @@
 {
-  "name": "corner-shop-classroom",
+  "name": "ivy-posters",
   "version": "1.0.0",
   "private": true,
-  "description": "A classroom shop demonstrating UI, API, and GnuCOBOL layers",
+  "description": "An online movie poster store demonstrating frontend, API, and GnuCOBOL backend integration",
   "scripts": {
     "build:cobol": "sh scripts/build-cobol.sh",
     "start": "node server.js"

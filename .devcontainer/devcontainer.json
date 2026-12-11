@@ -1,5 +1,5 @@
 {
-  "name": "Corner Shop Classroom Project",
+  "name": "IVY Posters",
   "build": {
     "dockerfile": "Dockerfile"
   },
@@ -12,7 +12,7 @@
   "forwardPorts": [4173],
   "portsAttributes": {
     "4173": {
-      "label": "Corner Shop",
+      "label": "IVY Posters",
       "onAutoForward": "openBrowser"
     }
   }
